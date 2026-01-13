@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Displacement Reactions of Metals 金屬的置換反應</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f4f9; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { max-width: 1200px; width: 100%; text-align: center; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .main-layout { display: flex; justify-content: space-between; gap: 20px; margin-top: 20px; align-items: flex-start; }
+        
+        .metals-bin { display: flex; flex-direction: column; gap: 10px; min-width: 180px; background: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid #ddd; }
+        
+        .beaker-zone { display: flex; flex-direction: column; gap: 20px; flex: 3; align-items: center; }
+        .beaker-row { display: flex; gap: 20px; justify-content: center; width: 100%; }
+        
+        .reactivity-series { min-width: 180px; background: #fffde7; padding: 15px; border-radius: 10px; border: 2px solid #fbc02d; font-size: 0.85em; text-align: center; line-height: 1.4; }
+        .series-item { padding: 2px 0; border-bottom: 1px solid #fff9c4; font-weight: bold; }
+        .series-arrow { font-size: 1.2em; color: #f57f17; }
+
+        .metal-strip { padding: 12px; color: #2c3e50; cursor: grab; border-radius: 4px; font-weight: bold; border: 2px solid rgba(0,0,0,0.1); position: relative; z-index: 10; }
+        #Mg { background: #bdc3c7; }
+        #Zn { background: #95a5a6; }
+        #Fe { background: #7f8c8d; color: white; }
+        #Cu { background: #b87333; color: white; }
+        #Ag { background: #ecf0f1; border: 2px solid #bdc3c7; }
+
+        .beaker-wrapper { display: flex; flex-direction: column; align-items: center; width: 150px; }
+        .beaker { width: 100px; height: 120px; border: 3px solid #7f8c8d; border-top: none; border-radius: 0 0 20px 20px; position: relative; overflow: hidden; background: white; }
+        .liquid { position: absolute; bottom: 0; width: 100%; height: 70%; transition: background-color 2.5s ease; z-index: 1; }
+        .dipped-strip { position: absolute; bottom: 15%; left: 35%; width: 30%; height: 65%; z-index: 2; display: none; border: 1px solid rgba(0,0,0,0.2); }
+        .coating { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; transition: height 2s ease; z-index: 3; opacity: 0.95; }
+
+        #feedback-box { margin-top: 25px; min-height: 180px; padding: 20px; border-radius: 10px; background: #f9f9f9; border: 1px solid #ddd; line-height: 1.6; font-size: 1.05em; text-align: left; }
+        .success { background: #e8f5e9; color: #1b5e20; border-color: #c8e6c9; }
+        .fail { background: #fdf2f2; color: #9b1c1c; border-color: #fbd5d5; }
+        .equation { display: block; margin-top: 10px; font-weight: bold; color: #333; font-size: 1.15em; text-align: center; }
+        
+        button { margin-top: 20px; padding: 10px 25px; font-size: 16px; cursor: pointer; background: #2c3e50; color: white; border: none; border-radius: 5px; }
+        .lang-sub { font-size: 0.8em; display: block; color: #666; font-weight: normal; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Displacement Reactions of Metals 金屬的置換反應</h1>
+    <p>Drag a metal strip into a solution. Observe the <strong>colour change</strong>.<br>
+       將金屬片拖入溶液中。觀察<strong>顏色變化</strong>。</p>
+
+    <div class="main-layout">
+        <div class="metals-bin">
+            <h3>Metal Strips / 金屬片</h3>
+            <div class="metal-strip" draggable="true" id="Mg" data-rank="4" data-name-en="Magnesium" data-name-zh="鎂">Magnesium (Mg)<br><span class="lang-sub">鎂</span></div>
+            <div class="metal-strip" draggable="true" id="Zn" data-rank="6" data-name-en="Zinc" data-name-zh="鋅">Zinc (Zn)<br><span class="lang-sub">鋅</span></div>
+            <div class="metal-strip" draggable="true" id="Fe" data-rank="7" data-name-en="Iron" data-name-zh="鐵">Iron (Fe)<br><span class="lang-sub">鐵</span></div>
+            <div class="metal-strip" draggable="true" id="Cu" data-rank="9" data-name-en="Copper" data-name-zh="銅">Copper (Cu)<br><span class="lang-sub">銅</span></div>
+            <div class="metal-strip" draggable="true" id="Ag" data-rank="11" data-name-en="Silver" data-name-zh="銀">Silver (Ag)<br><span class="lang-sub">銀</span></div>
+        </div>
+
+        <div class="beaker-zone">
+            <div class="beaker-row">
+                <div class="beaker-wrapper">
+                    <div class="beaker" id="sol-Mg" data-rank="4" data-ion="Mg" data-en-color="colourless" data-zh-color="無色">
+                        <div class="liquid" style="background-color: rgba(255, 255, 255, 0.4);"></div>
+                        <div class="dipped-strip"><div class="coating"></div></div>
+                    </div>
+                    <div class="beaker-label">Magnesium Nitrate<br>Mg(NO<sub>3</sub>)<sub>2</sub><br><span class="lang-sub">硝酸鎂</span></div>
+                </div>
+                <div class="beaker-wrapper">
+                    <div class="beaker" id="sol-Zn" data-rank="6" data-ion="Zn" data-en-color="colourless" data-zh-color="無色">
+                        <div class="liquid" style="background-color: rgba(255, 255, 255, 0.4);"></div>
+                        <div class="dipped-strip"><div class="coating"></div></div>
+                    </div>
+                    <div class="beaker-label">Zinc Nitrate<br>Zn(NO<sub>3</sub>)<sub>2</sub><br><span class="lang-sub">硝酸鋅</span></div>
+                </div>
+                <div class="beaker-wrapper">
+                    <div class="beaker" id="sol-Fe" data-rank="7" data-ion="Fe" data-en-color="pale green" data-zh-color="淺綠色">
+                        <div class="liquid" style="background-color: rgba(144, 238, 144, 0.3);"></div>
+                        <div class="dipped-strip"><div class="coating"></div></div>
+                    </div>
+                    <div class="beaker-label">Iron(II) Nitrate<br>Fe(NO<sub>3</sub>)<sub>2</sub><br><span class="lang-sub">硝酸鐵(II)</span></div>
+                </div>
+            </div>
+            <div class="beaker-row">
+                <div class="beaker-wrapper">
+                    <div class="beaker" id="sol-Cu" data-rank="9" data-ion="Cu" data-en-color="pale blue" data-zh-color="淺藍色">
+                        <div class="liquid" style="background-color: rgba(52, 152, 219, 0.4);"></div>
+                        <div class="dipped-strip"><div class="coating"></div></div>
+                    </div>
+                    <div class="beaker-label">Copper(II) Nitrate<br>Cu(NO<sub>3</sub>)<sub>2</sub><br><span class="lang-sub">硝酸銅(II)</span></div>
+                </div>
+                <div class="beaker-wrapper">
+                    <div class="beaker" id="sol-Ag" data-rank="11" data-ion="Ag" data-en-color="colourless" data-zh-color="無色">
+                        <div class="liquid" style="background-color: rgba(255, 255, 255, 0.4);"></div>
+                        <div class="dipped-strip"><div class="coating"></div></div>
+                    </div>
+                    <div class="beaker-label">Silver Nitrate<br>AgNO<sub>3</sub><br><span class="lang-sub">硝酸銀</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="reactivity-series">
+            <strong>Reactivity Series<br>金屬活性序</strong>
+            <div class="series-arrow">↑ More reactive</div>
+            <div class="series-item">K (Potassium / 鉀)</div>
+            <div class="series-item">Na (Sodium / 鈉)</div>
+            <div class="series-item">Ca (Calcium / 鈣)</div>
+            <div class="series-item">Mg (Magnesium / 鎂)</div>
+            <div class="series-item">Al (Aluminium / 鋁)</div>
+            <div class="series-item">Zn (Zinc / 鋅)</div>
+            <div class="series-item">Fe (Iron / 鐵)</div>
+            <div class="series-item">Pb (Lead / 鉛)</div>
+            <div class="series-item">Cu (Copper / 銅)</div>
+            <div class="series-item">Hg (Mercury / 汞)</div>
+            <div class="series-item">Ag (Silver / 銀)</div>
+            <div class="series-item">Pt (Platinum / 鉑)</div>
+            <div class="series-item">Au (Gold / 金)</div>
+            <div class="series-arrow">↓ Less reactive</div>
+        </div>
+    </div>
+
+    <div id="feedback-box">Drag a metal to a beaker to begin. / 將金屬拖至燒杯以開始。</div>
+    <button onclick="resetLab()">Reset Laboratory / 重設實驗室</button>
+</div>
+
+<script>
+    const strips = document.querySelectorAll('.metal-strip');
+    const beakers = document.querySelectorAll('.beaker');
+    const feedback = document.getElementById('feedback-box');
+
+    const chemData = {
+        'Mg': { color: 'rgba(255, 255, 255, 0.4)', enColor: 'colourless', zhColor: '無色', coating: '#dcdde1', enDesc: 'grey', zhDesc: '灰色', hex: '#bdc3c7', ion: 'Mg<sup>2+</sup>' },
+        'Zn': { color: 'rgba(255, 255, 255, 0.4)', enColor: 'colourless', zhColor: '無色', coating: '#bdc3c7', enDesc: 'grey', zhDesc: '灰色', hex: '#95a5a6', ion: 'Zn<sup>2+</sup>' },
+        'Fe': { color: 'rgba(144, 238, 144, 0.3)', enColor: 'pale green', zhColor: '淺綠色', coating: '#7f8c8d', enDesc: 'dark grey', zhDesc: '深灰色', hex: '#7f8c8d', ion: 'Fe<sup>2+</sup>' },
+        'Cu': { color: 'rgba(52, 152, 219, 0.4)', enColor: 'pale blue', zhColor: '淺藍色', coating: '#b87333', enDesc: 'reddish-brown', zhDesc: '紅棕色', hex: '#b87333', ion: 'Cu<sup>2+</sup>' },
+        'Ag': { color: 'rgba(255, 255, 255, 0.4)', enColor: 'colourless', zhColor: '無色', coating: '#ecf0f1', enDesc: 'shiny silver', zhDesc: '閃亮的銀色', hex: '#ecf0f1', ion: 'Ag<sup>+</sup>' }
+    };
+
+    strips.forEach(strip => {
+        strip.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', strip.id); });
+    });
+
+    beakers.forEach(beaker => {
+        beaker.addEventListener('dragover', e => { e.preventDefault(); beaker.classList.add('hover'); });
+        beaker.addEventListener('dragleave', () => { beaker.classList.remove('hover'); });
+
+        beaker.addEventListener('drop', e => {
+            e.preventDefault();
+            beaker.classList.remove('hover');
+            
+            const metalId = e.dataTransfer.getData('text/plain');
+            const metalElem = document.getElementById(metalId);
+            const metalRank = parseInt(metalElem.getAttribute('data-rank'));
+            const solutionRank = parseInt(beaker.getAttribute('data-rank'));
+            const ionType = beaker.getAttribute('data-ion');
+            const initEnColor = beaker.getAttribute('data-en-color');
+            const initZhColor = beaker.getAttribute('data-zh-color');
+
+            const dipped = beaker.querySelector('.dipped-strip');
+            const coating = beaker.querySelector('.coating');
+            const liquid = beaker.querySelector('.liquid');
+            
+            dipped.style.backgroundColor = chemData[metalId].hex;
+            dipped.style.display = 'block';
+            coating.style.height = '0%';
+
+            if (metalId === ionType) {
+                feedback.className = "fail";
+                feedback.innerHTML = `<strong>NO REACTION / 沒有反應</strong><br>The metal strip and the ions are both the same kind. No displacement occurs.<br>金屬片與離子均為相同物質，不發生反應。`;
+            } else if (metalRank < solutionRank) {
+                setTimeout(() => { 
+                    coating.style.height = '100%'; 
+                    coating.style.backgroundColor = chemData[ionType].coating;
+                    liquid.style.backgroundColor = chemData[metalId].color;
+                }, 100);
+
+                feedback.className = "success";
+                
+                const mNameEn = metalElem.getAttribute('data-name-en');
+                const mNameZh = metalElem.getAttribute('data-name-zh');
+                const targetEnColor = chemData[metalId].enColor;
+                const targetZhColor = chemData[metalId].zhColor;
+                const depositEn = chemData[ionType].enDesc;
+                const depositZh = chemData[ionType].zhDesc;
+
+                let enColorChange = "";
+                let zhColorChange = "";
+                
+                if (initEnColor !== targetEnColor) {
+                    enColorChange = ` The ${initEnColor} solution gradually turns ${targetEnColor}.`;
+                    zhColorChange = `原本${initZhColor}的溶液則逐漸變為${targetZhColor}。`;
+                }
+
+                let enObs = `${mNameEn} strip slowly dissolves. Some ${depositEn} deposits form on the ${mNameEn.toLowerCase()} surface.${enColorChange}`;
+                let zhObs = `${mNameZh}片慢慢溶解，${mNameZh}的表面形成一些${depositZh}澱積。${zhColorChange}`;
+                
+                let eq = (ionType === 'Ag') 
+                    ? `${metalId}<sub>(s)</sub> + 2Ag<sup>+</sup><sub>(aq)</sub> &rarr; ${chemData[metalId].ion}<sub>(aq)</sub> + 2Ag<sub>(s)</sub>`
+                    : `${metalId}<sub>(s)</sub> + ${chemData[ionType].ion}<sub>(aq)</sub> &rarr; ${chemData[metalId].ion}<sub>(aq)</sub> + ${ionType}<sub>(s)</sub>`;
+
+                feedback.innerHTML = `
+                    <strong>REACTION! / 發生反應！</strong><br>
+                    <u>Observation</u>: ${enObs}<br>
+                    <u>觀察</u>：${zhObs}<br>
+                    <span class="equation">${eq}</span>
+                `;
+            } else {
+                feedback.className = "fail";
+                feedback.innerHTML = `<strong>NO REACTION / 沒有反應</strong><br>${metalId} is less reactive than ${ionType}. The ${initEnColor} colour remains unchanged.<br>${metalId} 的活性比 ${ionType} 低，${initZhColor}溶液顏色保持不變。`;
+            }
+        });
+    });
+
+    function resetLab() {
+        beakers.forEach(beaker => {
+            const ion = beaker.getAttribute('data-ion');
+            beaker.querySelector('.dipped-strip').style.display = 'none';
+            beaker.querySelector('.coating').style.height = '0%';
+            beaker.querySelector('.liquid').style.backgroundColor = chemData[ion].color;
+        });
+        feedback.className = "";
+        feedback.innerHTML = "Lab Reset. Drag a metal to a beaker to begin. / 實驗室已重設。將金屬拖至燒杯以開始。";
+    }
+</script>
+
+</body>
+</html>
